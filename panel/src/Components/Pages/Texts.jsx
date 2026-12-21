@@ -74,38 +74,22 @@ const TitleBox = ({title, text, func, setFunc, index}) => {
   );
 }
 
-const PlaceBox = ({text, func, setFunc, tag}) => {
-  let [value, setValue] = useState(text);
+const PLACE_FIELD_KEYS = ['placeText', 'placeText2', 'placeText3'];
+
+const PlaceBox = ({ text, func, setFunc, tag }) => {
+  const fieldKey = PLACE_FIELD_KEYS[tag] ?? 'placeText';
+  const fieldValue = func?.[fieldKey] ?? text ?? '';
 
   const handleChange = (e) => {
-    const val = e.target.value;    
-    if(val !== ''){
-      if(tag === 0){
-        setFunc((prev) => ({...prev, placeText: val}));  
-      }else if(tag === 1){
-        setFunc((prev) => ({...prev, placeText2: val}));  
-      }else if(tag === 2){
-        setFunc((prev) => ({...prev, placeText3: val}));  
-      }      
-    }
-    setValue(val);
+    const val = e.target.value;
+    if (val === '') return;
+    setFunc((prev) => ({ ...prev, [fieldKey]: val }));
   };
-
-  useEffect(() => {   
-    if(tag === 0){
-      value = func.placeText;
-    }else if(tag === 1){
-      value = func.placeText2;
-    }else if(tag === 2){
-      value = func.placeText3;
-    }    
-  }, [func])
 
   return(
     <TextField
       onChange={handleChange}
-      defaultValue={text}
-      value={value}
+      value={fieldValue}
       multiline
       fullWidth
       sx={{
