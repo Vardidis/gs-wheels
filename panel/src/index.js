@@ -1,14 +1,19 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
+import { CssBaseline, ThemeProvider } from '@mui/material';
 import './index.css';
 import App from './App';
 import ContextProvider from './Components/Context';
+import { panelTheme } from './theme';
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
   <React.StrictMode>
-    <ContextProvider>
-      <App />
-    </ContextProvider>
+    <ThemeProvider theme={panelTheme}>
+      <CssBaseline />
+      <ContextProvider>
+        <App />
+      </ContextProvider>
+    </ThemeProvider>
   </React.StrictMode>
 );

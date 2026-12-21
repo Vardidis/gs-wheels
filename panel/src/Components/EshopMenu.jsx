@@ -1,17 +1,31 @@
-import React, { useState } from 'react';
-import { Modal, Paper, Stack, Typography, Box, Button, Divider, Snackbar } from '@mui/material';
-import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
-import { useContext } from 'react';
+import React, { useState, useContext } from 'react';
+import { Modal, Stack, Typography, Box, Button, Divider, Snackbar } from '@mui/material';
+import { PlusCircleIcon, TrashIcon, XMarkIcon, CheckIcon } from '@heroicons/react/24/outline';
 import { Context } from './Context';
-import { Link, useNavigate } from 'react-router-dom';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
-import axios from "axios";
-import CheckIcon from '@mui/icons-material/Check';
-import ClearIcon from '@mui/icons-material/Clear';
+import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
+import PanelCard from './ui/PanelCard';
+import { panelButtonSecondary } from './ui/panelButtons';
+import { shellColors } from '../theme';
+
+const actionSx = (accent) => ({
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 1,
+    p: 1.5,
+    borderRadius: 1.5,
+    border: `1px solid ${shellColors[200]}`,
+    bgcolor: accent ? accent.bg : '#fff',
+    cursor: 'pointer',
+    transition: 'border-color 0.15s ease, background-color 0.15s ease',
+    '&:hover': {
+        borderColor: shellColors[500],
+        bgcolor: accent ? accent.hover : shellColors[50],
+    },
+});
 
 const EshopMenu = (props) => {
-    const {allProducts, fetchProducts} = useContext(Context);    
-    const [open, setOpen] = useState(false);
+    const { allProducts, fetchProducts } = useContext(Context);
     const [openModal, setOpenModal] = useState(false);
     const [snackbarOpen, setSnackbarOpen] = useState(false);
     const [snackbarMessage, setSnackbarMessage] = useState('');
@@ -20,172 +34,110 @@ const EshopMenu = (props) => {
     const handleOpenModal = () => setOpenModal(true);
     const navigate = useNavigate();
 
-    const handleDelete = async(e) => {                     
-        handleOpenModal();                         
-    }
-
-    const deleteFunc = async() => {        
+    const deleteFunc = async () => {
         try {
-            await axios.delete(`${process.env.REACT_APP_BACKEND}/api/delete-item`, {params: {ids: props.deleteBucket}})
-            .then(response => {     
-                if(!response.ok){
-                    setSnackbarMessage('Προέκυψε κάποιο σφάλμα. Προσπαθήστε ξανά');
-                }      
-                setOpen(true);
-                props.setDeleteBucket([]);
-                fetchProducts();
-                setSnackbarMessage('Το προϊόν διαγράφηκε με επιτυχία!');
-            })                                                                            
-        } catch (error) {
+            await axios.delete(`${process.env.REACT_APP_BACKEND}/api/delete-item`, {
+                params: { ids: props.deleteBucket },
+            });
+            props.setDeleteBucket([]);
+            fetchProducts();
+            setSnackbarMessage('Το προϊόν διαγράφηκε με επιτυχία!');
+        } catch {
             setSnackbarMessage('Προέκυψε κάποιο σφάλμα. Προσπαθήστε ξανά');
-        }  
+        }
         setSnackbarOpen(true);
-        handleCloseModal();          
-    }
+        handleCloseModal();
+    };
 
     return (
-        <Stack
-            spacing={3}
-            alignItems={'end'}
-        >
+        <Stack spacing={2}>
             <Snackbar
-                anchorOrigin={{
-                    vertical: 'bottom',
-                    horizontal: 'right'
-                }}
+                anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
                 open={snackbarOpen}
-                onClose={()=>setSnackbarOpen(false)}
+                onClose={() => setSnackbarOpen(false)}
                 message={snackbarMessage}
                 autoHideDuration={3000}
             />
-            <Modal
-                open={openModal}
-                onClose={handleCloseModal}
-                aria-labelledby="modal-modal-title"
-                aria-describedby="modal-modal-description"
-            >
-                <Paper sx={{
-                    position: 'absolute',
-                    top: '50%',
-                    left: '50%',
-                    transform: 'translate(-50%, -50%)',
-                    width: {xl: 750, lg: 550, md: 550, sm: 550, xs: 350, xxs: 325},
-                    bgcolor: 'theme.light',
-                    boxShadow: 24,
-                    p: {xl: 4, lg: 4, md: 4, sm: 4, xs: 2, xxs: 2},
-                    border: "none",
-                    textAlign: "center",
-                    borderRadius: 2,
-                    height: 'fit-content',                
-                    overflowY: 'auto' }}
+            <Modal open={openModal} onClose={handleCloseModal}>
+                <Box
+                    sx={{
+                        position: 'absolute',
+                        top: '50%',
+                        left: '50%',
+                        transform: 'translate(-50%, -50%)',
+                        width: { xs: '92%', sm: 420 },
+                        outline: 'none',
+                    }}
                 >
-                    <Stack spacing={2}>
-                        <Typography>
-                            {`Είστε σίγουροι ότι θέλετε να διαγράψετε οριστικά ${props.deleteBucket.length} προϊόντα;`}
-                        </Typography>
-                        <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-                            <Stack spacing={5} direction='row'>
-                                <Button variant='contained' color='error' onClick={deleteFunc}>
-                                    Διαγραφη
+                    <PanelCard>
+                        <Stack spacing={2} alignItems="center" textAlign="center">
+                            <Typography variant="body2">
+                                {`Είστε σίγουροι ότι θέλετε να διαγράψετε οριστικά ${props.deleteBucket.length} προϊόντα;`}
+                            </Typography>
+                            <Stack direction="row" spacing={1}>
+                                <Button color="error" variant="contained" onClick={deleteFunc}>
+                                    Διαγραφή
                                 </Button>
-                                <Button variant='outlined' onClick={handleCloseModal}>
-                                    Ακυρωση
+                                <Button onClick={handleCloseModal} sx={panelButtonSecondary}>
+                                    Ακύρωση
                                 </Button>
                             </Stack>
-                        </Box>                        
-                    </Stack>                    
-                </Paper>
-            </Modal>   
-            <Stack
-                direction={'row'}
-                spacing={1}
-                alignItems={'center'}
-            >
-                <Typography
-                    fontSize={18}                    
-                    sx={{
-                        lineHeight: '100%'
-                    }}
-                >
-                    Όλα τα προϊόντα
-                </Typography>                
-                <Typography>
-                    ({allProducts.length})
-                </Typography>                
-            </Stack> 
-            <Stack
-                spacing={1}>                              
-                <Stack
-                    className={'hoverable'}
-                    onClick={()=>navigate('/edit')}
-                    direction={'row'}
-                    justifyContent={'space-between'}
-                    spacing={1}
-                    sx={{
-                        bgcolor: 'white',
-                        borderRadius: 3,
-                        padding: 2,
-                        color: '#232323',
-                    }}
-                >                
-                    <AddCircleOutlineIcon/>
-                    <Typography
-                        fontSize={18}
-                    >
-                        Προσθήκη προϊόντων
-                    </Typography>                
-                </Stack>              
-                <Stack
-                    className={props.deleteMode ? 'error-hoverable' : 'hoverable'}  
-                    onClick={()=>{props.setDeleteMode(!props.deleteMode); props.setDeleteBucket([])}}
-                    direction={'row'}                    
-                    spacing={1}
-                    sx={{
-                        bgcolor: props.deleteMode ? '#ffdcdc' : 'white',
-                        borderRadius: 3,
-                        padding: 2,
-                        color: '#232323',
-                    }}
-                >             
-                    {props.deleteMode ? (
-                        <ClearIcon/>
-                    ) : (
-                        <DeleteOutlineIcon/>
-                    )}                       
-                    <Typography
-                        fontSize={18}
-                    >
-                        {props.deleteMode ? 'Ακύρωση' : 'Αφαίρεση προϊόντων'}
-                    </Typography>                
-                </Stack>     
-                {(props.deleteMode && props.deleteBucket.length > 0) && (
+                        </Stack>
+                    </PanelCard>
+                </Box>
+            </Modal>
+
+            <Typography variant="caption" color="text.secondary" fontWeight={500}>
+                Ενέργειες · {allProducts.length} προϊόντα
+            </Typography>
+
+            <PanelCard contentSx={{ p: 1.5 }}>
+                <Stack spacing={1}>
                     <Stack
-                        spacing={1}
+                        sx={actionSx()}
+                        onClick={() => navigate('/edit')}
                     >
-                        <Divider/>
-                        <Stack
-                            className={'success-hoverable'}  
-                            onClick={handleDelete}
-                            direction={'row'}                    
-                            spacing={1}
-                            sx={{
-                                bgcolor: '#eeffeb',
-                                borderRadius: 3,
-                                padding: 2,
-                                color: '#232323',
-                                border: '1px solid #e2fcdc'
-                            }}
-                        >                
-                            <CheckIcon/>
-                            <Typography
-                                fontSize={18}
-                            >
-                                Επιβεβαίωση
-                            </Typography>                
-                        </Stack>     
+                        <PlusCircleIcon style={{ width: 20, height: 20 }} />
+                        <Typography variant="body2" fontWeight={500}>
+                            Προσθήκη προϊόντος
+                        </Typography>
                     </Stack>
-                )}
-            </Stack>            
+                    <Stack
+                        sx={actionSx(
+                            props.deleteMode
+                                ? { bg: '#fef2f2', hover: '#fee2e2' }
+                                : undefined,
+                        )}
+                        onClick={() => {
+                            props.setDeleteMode(!props.deleteMode);
+                            props.setDeleteBucket([]);
+                        }}
+                    >
+                        {props.deleteMode ? (
+                            <XMarkIcon style={{ width: 20, height: 20 }} />
+                        ) : (
+                            <TrashIcon style={{ width: 20, height: 20 }} />
+                        )}
+                        <Typography variant="body2" fontWeight={500}>
+                            {props.deleteMode ? 'Ακύρωση διαγραφής' : 'Αφαίρεση προϊόντων'}
+                        </Typography>
+                    </Stack>
+                    {props.deleteMode && props.deleteBucket.length > 0 && (
+                        <>
+                            <Divider />
+                            <Stack
+                                sx={actionSx({ bg: '#f0fdf4', hover: '#dcfce7' })}
+                                onClick={handleOpenModal}
+                            >
+                                <CheckIcon style={{ width: 20, height: 20 }} />
+                                <Typography variant="body2" fontWeight={500}>
+                                    Επιβεβαίωση ({props.deleteBucket.length})
+                                </Typography>
+                            </Stack>
+                        </>
+                    )}
+                </Stack>
+            </PanelCard>
         </Stack>
     );
 };

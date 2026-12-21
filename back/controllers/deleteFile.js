@@ -1,17 +1,16 @@
-const { storage } = require('../lib/firebase');
-const { ref, deleteObject } = require('firebase/storage');
+const bytelabs = require('../lib/bytelabs');
+const { GALLERY_FOLDER } = require('../lib/imageResolve');
 
-const deleteImage = async(fileName) => {
-  try {
-    const storageRef = ref(storage, fileName);
-
-    await deleteObject(storageRef);
-
-    console.log(`Image ${fileName} deleted successfully.`);
-  } catch (error) {
-    console.error('Error deleting image:', error);
-    throw error;
-  }
+const deleteImage = async (fileName) => {
+    if (!fileName) return;
+    const id = fileName.includes('/') ? fileName : `${GALLERY_FOLDER}/${fileName}`;
+    try {
+        await bytelabs.batchDeleteMedia([id]);
+        console.log(`Image ${id} deleted successfully.`);
+    } catch (error) {
+        console.error('Error deleting image:', error);
+        throw error;
+    }
 };
 
-module.exports = {deleteImage};
+module.exports = { deleteImage };

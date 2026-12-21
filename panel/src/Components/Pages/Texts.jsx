@@ -1,11 +1,30 @@
-import React, { useContext, useEffect, useState } from 'react';
-import { Box, Button, Stack, Grid, TextField, Typography, Popper, Fade, Divider, Snackbar } from '@mui/material';
+import React, { useCallback, useContext, useEffect, useState } from 'react';
+import {
+  Box,
+  Button,
+  Stack,
+  Grid,
+  TextField,
+  Typography,
+  Snackbar,
+  CircularProgress,
+  Tab,
+  Tabs,
+} from '@mui/material';
+import PanelCard from '../ui/PanelCard';
+import { shellColors } from '../../theme';
 import { Context } from '../Context';
-import { useNavigate } from "react-router-dom";
-import { library } from '@fortawesome/fontawesome-svg-core';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHouse, faAddressCard, faGraduationCap } from '@fortawesome/free-solid-svg-icons';
-library.add(faHouse, faAddressCard, faGraduationCap);
+import { useAppBarActions } from '../AppBarActionsContext';
+import { panelButtonPrimary } from '../ui/panelButtons';
+
+const TEXT_TABS = [
+  { id: 0, label: 'Αρχική' },
+  { id: 1, label: 'Σχετικά με εμάς' },
+  { id: 2, label: 'Λειτουργική Αποκατάσταση' },
+  { id: 3, label: 'Εκπαίδευση' },
+  { id: 4, label: 'Διαμόρφωση Χώρου' },
+  { id: 5, label: 'Συμβουλευτική' },
+];
 
 const TitleBox = ({title, text, func, setFunc, index}) => {
   const handleChange = (e, tag) => {
@@ -131,6 +150,7 @@ const TextBox = ({text, func, index, setFunc}) => {
 
 const Texts = () => {
   const {allTexts, setAllTexts, submitTexts} = useContext(Context);
+  const { setAppBarActions } = useAppBarActions();
   const [stage, setStage] = useState(0);
   const [loading, setLoading] = useState(true);
 
@@ -148,13 +168,6 @@ const Texts = () => {
   const [coach, setCoach] = useState(null);
   const [snackbarOpen, setSnackbarOpen] = useState(false);
   const [snackbarText, setSnackbarText] = useState('');
-  const [open, setOpen] = useState(false);
-  const [anchorEl, setAnchorEl] = useState(null);
-
-  const handleClick = (event) => {
-    setAnchorEl(event.currentTarget);
-    setOpen((previousOpen) => !previousOpen);
-  };
 
   useEffect(() => {   
     if(allTexts.length > 0){
@@ -213,7 +226,7 @@ const Texts = () => {
     }
   }, [allTexts])
 
-  const handleSave = () => {    
+  const handleSave = useCallback(() => {
     setAllTexts((...prev) => [
       {...prev[0], main},
       {...prev[8], about},
@@ -231,19 +244,80 @@ const Texts = () => {
     submitTexts();    
     setSnackbarText('Οι αλλαγές αποθηκεύτηκαν!');
     setSnackbarOpen(true);
-  }
+  }, [
+    about,
+    about2,
+    about3,
+    about4,
+    coach,
+    inter,
+    main,
+    services,
+    services2,
+    services3,
+    setAllTexts,
+    submitTexts,
+    training,
+    training2,
+  ]);
 
-  const canBeOpen = open && Boolean(anchorEl);
-  const id = canBeOpen ? 'transition-popper' : undefined;
-  
-  if(loading || allTexts.length === 0){
-    return(
-      <>Loading</>
+  useEffect(() => {
+    if (loading || allTexts.length === 0) {
+      setAppBarActions(null);
+      return undefined;
+    }
+
+    setAppBarActions(
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flex: 1, minWidth: 0 }}>
+        <Tabs
+          value={stage}
+          onChange={(_, value) => setStage(value)}
+          variant="scrollable"
+          scrollButtons="auto"
+          allowScrollButtonsMobile
+          sx={{
+            flex: 1,
+            minHeight: 40,
+            minWidth: 0,
+            '& .MuiTabs-indicator': { bgcolor: shellColors[900] },
+            '& .MuiTab-root': {
+              textTransform: 'none',
+              minHeight: 40,
+              fontSize: '0.875rem',
+              fontWeight: 500,
+              color: shellColors[500],
+              '&.Mui-selected': { color: shellColors[900] },
+            },
+          }}
+        >
+          {TEXT_TABS.map((tab) => (
+            <Tab key={tab.id} label={tab.label} value={tab.id} />
+          ))}
+        </Tabs>
+        <Button size="small" onClick={handleSave} sx={{ ...panelButtonPrimary, flexShrink: 0 }}>
+          Αποθήκευση
+        </Button>
+      </Box>,
+    );
+
+    return () => setAppBarActions(null);
+  }, [allTexts.length, handleSave, loading, setAppBarActions, stage]);
+
+  if (loading || allTexts.length === 0) {
+    return (
+      <Stack spacing={2} alignItems="center" justifyContent="center" sx={{ py: 8 }}>
+        <CircularProgress size={28} />
+        <Typography variant="body2" color="text.secondary">
+          Φόρτωση κειμένων…
+        </Typography>
+      </Stack>
     );
   }
 
   return (
-    <Box>      
+    <Stack spacing={3}>
+      <PanelCard>
+    <Box sx={{ width: '100%' }}>      
       <Snackbar
           anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
           autoHideDuration={3000}
@@ -251,28 +325,6 @@ const Texts = () => {
           onClose={()=>setSnackbarOpen(false)}
           message={snackbarText}        
       />
-      <Popper id={id} open={open} anchorEl={anchorEl} transition>
-        {({ TransitionProps }) => (
-          <Fade {...TransitionProps} timeout={350}>
-            <Box sx={{ borderRadius: 2, p: 2, bgcolor: 'white', color: '#231F20' }}>
-              <Stack spacing={1.5}>
-                <Typography sx={{ cursor: 'pointer' }} onClick={()=>{setStage(2); setOpen(false)}}>
-                  Λειτουργική Αποκατάσταση
-                </Typography>
-                <Typography sx={{ cursor: 'pointer' }} onClick={()=>{setStage(3); setOpen(false)}}>
-                  Εκπαίδευση
-                </Typography>
-                <Typography sx={{ cursor: 'pointer' }} onClick={()=>{setStage(4); setOpen(false)}}>
-                  Διαμόρφωση Χώρου
-                </Typography>
-                <Typography sx={{ cursor: 'pointer' }} onClick={()=>{setStage(5); setOpen(false)}}>
-                  Συμβουλευτική
-                </Typography>
-              </Stack>
-            </Box>
-          </Fade>
-        )}
-      </Popper>
       <Stack
         spacing={5}        
         sx={{
@@ -280,120 +332,6 @@ const Texts = () => {
           maxWidth: 1200
         }}
       >      
-      <Stack
-        direction={'row'}
-        justifyContent={'space-between'}
-        alignItems={'center'}
-      >
-        <Grid container
-          rowSpacing={1}          
-          columnSpacing={0}          
-        >      
-          <Grid item>               
-            <Stack
-              onClick={()=>setStage(0)}
-              direction={'row'}
-              spacing={1}
-              alignItems={'center'}
-              sx={{
-                padding: '4px 24px',
-                borderRadius: 2,                
-                cursor: 'pointer',                
-                bgcolor: stage === 0 ? '#231F20' : 'transparent',      
-                color: stage === 0 ? 'white' : '#231F20',   
-              }}  
-            >
-              <FontAwesomeIcon
-                id='mob-0'
-                icon={faHouse}
-                size={'sm'}
-              />
-              <Typography
-                fontSize={17}
-              >
-                  Αρχική
-              </Typography>     
-            </Stack>                
-          </Grid>
-          <Divider
-            orientation={'vertical'}
-            sx={{          
-              bgcolor: '#231F20',
-              opacity: 0.5,
-              maxHeight: 24
-            }}
-          />
-          <Grid item>   
-            <Stack
-              onClick={()=>setStage(1)}            
-              direction={'row'}
-              spacing={1}
-              alignItems={'center'}
-              sx={{
-                padding: '4px 24px',
-                borderRadius: 2,                
-                cursor: 'pointer',                
-                bgcolor: stage === 1 ? '#231F20' : 'transparent',      
-                color: stage === 1 ? 'white' : '#231F20',   
-              }}  
-            >
-              <FontAwesomeIcon id='mob-1' icon={faAddressCard} size={'sm'}/>
-              <Typography
-                fontSize={17}                          
-              >
-                  Σχετικά με εμάς
-              </Typography>     
-            </Stack>  
-          </Grid>
-          <Divider
-            orientation={'vertical'}
-            sx={{          
-              bgcolor: '#231F20',
-              opacity: 0.5,
-              maxHeight: 24
-            }}
-          />
-          <Grid item>   
-            <Stack
-              onClick={handleClick}    
-              direction={'row'}
-              spacing={1}
-              alignItems={'center'}
-              sx={{
-                padding: '4px 24px',
-                borderRadius: 2,                
-                cursor: 'pointer',                
-                bgcolor: (stage === 2 || stage === 3 || stage === 4 || stage === 5) ? '#231F20' : 'transparent',      
-                color: (stage === 2 || stage === 3 || stage === 4 || stage === 5) ? 'white' : '#231F20',   
-              }}  
-            >
-              <FontAwesomeIcon id='mob-2' icon={faGraduationCap} size={'sm'}/>
-              <Typography
-                fontSize={17}                              
-              >
-                  Υπηρεσίες
-              </Typography>     
-            </Stack>  
-          </Grid>          
-        </Grid>
-        <Box
-          className={'shady'}
-          onClick={handleSave}
-          sx={{
-            padding: '8px 24px',
-            borderRadius: 2,
-            bgcolor: '#231F20',
-            color: 'white'
-          }}
-        >
-          <Typography
-            fontSize={14}
-            fontWeight={'bold'}
-          >
-            Αποθηκευση
-          </Typography>          
-        </Box>
-      </Stack>                      
         {stage === 0 && (         
             <Grid container
               columnSpacing={1}
@@ -887,6 +825,8 @@ const Texts = () => {
         )}        
       </Stack>
     </Box>
+      </PanelCard>
+    </Stack>
   );
 };
 

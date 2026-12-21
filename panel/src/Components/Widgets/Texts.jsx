@@ -1,68 +1,31 @@
-import React from 'react';
-import { Box, Stack, Typography } from '@mui/material';
+import { Stack, Typography } from '@mui/material';
+import DashboardWidget from '../ui/DashboardWidget';
+import { shellColors } from '../../theme';
 
-const Texts = () => {
-    return (
-        <Stack
-            spacing={2}
-        >
-            <Typography
-                fontSize={24}
-                textAlign={'center'}
-            >
-                Κείμενα
-            </Typography>
-            <Stack
-                spacing={0.5}
-            >
-                <Stack                      
-                    direction={'row'}
-                    alignItems={'center'}
-                    justifyContent={'space-between'}
+const sections = ['Αρχική', 'Σχετικά με εμάς', 'Υπηρεσίες'];
+
+const Texts = () => (
+    <DashboardWidget title="Κείμενα">
+        <Stack spacing={0.75}>
+            {sections.map((label) => (
+                <Typography
+                    key={label}
+                    variant="body2"
                     sx={{
-                        bgcolor: '#f5f5f5',
-                        padding: '4px 8px',
-                        borderRadius: 1,
-                        width: 'fit-content'
+                        width: 'fit-content',
+                        bgcolor: shellColors[50],
+                        border: `1px solid ${shellColors[200]}`,
+                        borderRadius: 1.5,
+                        px: 1.25,
+                        py: 0.5,
+                        fontWeight: 500,
                     }}
                 >
-                    <Typography>
-                        Αρχική
-                    </Typography>
-                </Stack>
-                <Stack                      
-                    direction={'row'}
-                    alignItems={'center'}
-                    justifyContent={'space-between'}
-                    sx={{
-                        bgcolor: '#f5f5f5',
-                        padding: '4px 8px',
-                        borderRadius: 1,
-                        width: 'fit-content'
-                    }}
-                >
-                    <Typography>
-                        Σχετικά με εμάς
-                    </Typography>
-                </Stack>
-                <Stack                      
-                    direction={'row'}
-                    alignItems={'center'}
-                    justifyContent={'space-between'}
-                    sx={{
-                        bgcolor: '#f5f5f5',
-                        padding: '4px 8px',
-                        borderRadius: 1,
-                        width: 'fit-content'
-                    }}
-                >
-                    <Typography>
-                        Υπηρεσίες
-                    </Typography>
-                </Stack>
-            </Stack>
+                    {label}
+                </Typography>
+            ))}
         </Stack>
-    );
-};
+    </DashboardWidget>
+);
 
 export default Texts;

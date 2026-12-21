@@ -1,6 +1,4 @@
 import React, { useState } from "react";
-import suc1 from '../assets/stompis.jpg';
-import suc2 from '../assets/kopelia.jpg';
 import { Typography, Tabs, Tab, Box, Stack, Paper, Grid, Divider } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import YouTube from 'react-youtube';
@@ -13,6 +11,68 @@ import Image1 from '../assets/PHOTO-1-AboutUs_TEXT.jpg';
 import Image2 from '../assets/PHOTO-2-AboutUs_TEXT.jpg';
 import Image3 from '../assets/PHOTO-3-AboutUs_TEXT.jpg';
 import LoadingComp from "./LoadingComp";
+import { storyParagraphs } from '../utils/storyParagraphs';
+
+const SuccessStoryCard = ({ story }) => {
+    const paragraphs = storyParagraphs(story.text);
+    const title = story.title?.trim();
+    const name = story.name?.trim();
+
+    return (
+        <Grid
+            item
+            size={{
+                xs: 12,
+                sm: 6,
+                lg: 5,
+                xl: 4,
+            }}
+            className="suc-stories"
+        >
+            <Stack spacing={2}>
+                <Stack
+                    direction="row"
+                    alignItems="center"
+                    justifyContent="space-between"
+                    sx={{
+                        bgcolor: 'rgb(245, 245, 245)',
+                        padding: '8px 12px',
+                        borderRadius: 2,
+                    }}
+                >
+                    {story.icon ? <img src={story.icon} alt="" /> : null}
+                    {title ? (
+                        <Typography variant="body3" fontWeight={600}>
+                            {title}
+                        </Typography>
+                    ) : null}
+                    {name ? (
+                        <Typography
+                            fontSize={13}
+                            fontWeight={600}
+                            fontStyle="italic"
+                            sx={{ color: 'rgb(80, 80, 80)' }}
+                        >
+                            {name}
+                        </Typography>
+                    ) : null}
+                </Stack>
+                <Stack
+                    spacing={2}
+                    sx={{
+                        padding: '0px 8px',
+                    }}
+                >
+                    {paragraphs.map((paragraph, index) => (
+                        <Typography variant="body2" key={index}>
+                            {paragraph}
+                        </Typography>
+                    ))}
+                </Stack>
+            </Stack>
+        </Grid>
+    );
+};
 
 const SecTabs = styled((props) => (
     <Tabs
@@ -175,7 +235,7 @@ const TabButton = ({title, index, handleMainChange, mainValue}) => {
 }
 
 const AboutSlider = () => {
-    const {allTexts, isDesktop} = useContext(Context);
+    const { allTexts, allStories, isDesktop } = useContext(Context);
     const [mainValue, setMainValue] = useState(0);
     const [secValue, setSecValue] = useState(0);
     const [loading, setLoading] = useState(true);
@@ -412,128 +472,19 @@ const AboutSlider = () => {
                         </Box>
                     )}
                     {mainValue === 1 && (
-                        <Box                                 
-                        >                                 
-                            <Grid container
-                                justifyContent='center'
+                        <Box>
+                            <Grid
+                                container
+                                justifyContent="center"
                                 rowSpacing={4}
-                                columnSpacing={isDesktop ? 4 : 2}                                                                              
+                                columnSpacing={isDesktop ? 4 : 2}
                             >
-                                <Grid item
-                                    size={{
-                                        xs: 12,
-                                        sm: 6,
-                                        lg: 5,
-                                        xl: 4
-                                    }}                                    
-                                    className="suc-stories"                                     
-                                >                                                                                       
-                                        <Stack
-                                            spacing={2}                                      
-                                        >     
-                                            <Stack
-                                                direction={'row'}
-                                                alignItems={'center'}
-                                                justifyContent={'space-between'}
-                                                sx={{
-                                                    bgcolor: 'rgb(245, 245, 245)',
-                                                    padding: '8px 12px',
-                                                    borderRadius: 2
-                                                }}
-                                            >                                               
-                                                    <img src={suc1} alt=""/>                                                        
-                                                    <Typography variant="body3" fontWeight={600}>
-                                                        Το κουτί με τις έγνοιες
-                                                    </Typography>                                                                                                                                                                
-                                                                
-                                                <Typography fontSize={13} fontWeight={600} fontStyle={'italic'} sx={{ color: 'rgb(80, 80, 80)' }}>
-                                                    Νίκος
-                                                </Typography>                        
-                                            </Stack>  
-                                            <Stack
-                                                spacing={2}
-                                                sx={{
-                                                    padding: '0px 8px'
-                                                }}
-                                            >                                              
-                                                <Typography variant="body2">
-                                                    Ο Παναγιώτης ή Γιώτης όπως τον φωνάζουν, 
-                                                    ήταν το άτομο που μου έδειξε τον τρόπο προς την αυτονομία.
-                                                    Ένα άτομο με κάταγμα στην σπονδυλική στήλη έχει άμεση ανάγκη από
-                                                    έναν άνθρωπο που θα του ανοίξει τους ορίζοντες προς την αποδοχή
-                                                    και την άμεση αποκατάσταση. Για μένα αυτό το άτομο ήταν ο Γιώτης.
-                                                </Typography>
-                                                <Typography variant="body2">
-                                                    Μαζί του έμαθα να ντύνομαι,
-                                                    να σηκώνομαι από το κρεβάτι και να κινούμαι με το αμαξίδιο άνετα.
-                                                    Το σημαντικότερο όμως μάθημα που πήρα από αυτόν ήταν το “κουτί με τις έγνοιες”.
-                                                    Προσπαθούμε να τακτοποιήσουμε μια έγνοια μέχρι να έρθει η επόμενη και να πάρει
-                                                    την θέση της στο κουτί. Έτσι έμαθα να ζω με την αναπηρία και σήμερα ζω σχεδόν
-                                                    αυτόνομος όντας τετραπληγικός στην Ελλάδα.
-                                                </Typography>
-                                                <Typography variant="body2">
-                                                    Σε ευχαριστώ για άλλη μια φορά!
-                                                </Typography>          
-                                            </Stack>
-                                        </Stack>                                                             
-                                </Grid>
-                                <Grid item
-                                    size={{
-                                        xs: 12,
-                                        sm: 6,
-                                        lg: 5,
-                                        xl: 4
-                                    }}
-                                    className="suc-stories"                                    
-                                >                                                                                           
-                                    <Stack
-                                        spacing={2}                               
-                                    >
-                                        <Stack
-                                            direction={'row'}
-                                            alignItems={'center'}
-                                            justifyContent={'space-between'}
-                                            sx={{
-                                                bgcolor: 'rgb(245, 245, 245)',
-                                                padding: '8px 12px',
-                                                borderRadius: 2
-                                            }}
-                                        >                                               
-                                                <img src={suc2} alt=""/>                                              
-                                            <Typography fontSize={13} fontWeight={600} fontStyle={'italic'} sx={{ color: 'rgb(80, 80, 80)' }}>
-                                                Ελπίδα
-                                            </Typography>                        
-                                        </Stack>          
-                                        <Stack
-                                            spacing={2}
-                                            sx={{
-                                                padding: '0px 8px'
-                                            }}
-                                        >                                                                                                                                                                           
-                                            <Typography variant="body2">
-                                                Γνώρισα τον Γιώτη μετά από ένα τροχαίο ατύχημα που είχα. Με τη βοήθειά του,
-                                                έμαθα πώς να χρησιμοποιώ το αναπηρικό μου αμαξίδιο και πώς να το εντάξω στην
-                                                καθημερινότητά μου με αυτονομία και αυτοπεποίθηση. Μου μετέδωσε το μήνυμα ότι
-                                                έχω τη δυνατότητα να επιλέξω τον τρόπο ζωής που επιθυμώ, παρά τις προκλήσεις
-                                                που αντιμετωπίζω.
-                                            </Typography>
-                                            <Typography variant="body2">
-                                                Σε ψυχολογικό επίπεδο, ήταν πάντα δίπλα μου, έτοιμος να με
-                                                στηρίξει και να μου προσφέρει την άνεση και την ασφάλεια που χρειαζόμουν.
-                                                Είχε πάντα κάτι να πει που θα με βοηθούσε να αντιμετωπίσω τις δυσκολίες και
-                                                να νιώσω καλύτερα, ανεξάρτητα από το τι μου περνούσε στο μυαλό.
-                                            </Typography>
-                                            <Typography variant="body2">
-                                                Ήταν ένας εξαιρετικός επαγγελματίας, αφοσιωμένος στο έργο του και πρόθυμος να με βοηθήσει σε κάθε βήμα του
-                                                ταξιδιού μου προς την αυτονομία. Πέρα από αυτό, όμως, ήταν και ένας θερμός και αγαπητός
-                                                άνθρωπος, που φρόντιζε για την ευημερία μου όχι μόνο σωματικά αλλά και ψυχικά.
-                                            </Typography> 
-                                        </Stack>                                             
-                                    </Stack>                                                         
-                                </Grid>
+                                {allStories.map((story) => (
+                                    <SuccessStoryCard key={story._id} story={story} />
+                                ))}
                             </Grid>
                         </Box>
-                    )}  
+                    )}
                     {mainValue === 2 && (
                         <Stack
                             alignItems={'center'}

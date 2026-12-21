@@ -1,30 +1,20 @@
-const { storage } = require('../lib/firebase');
-const { listAll, ref, getDownloadURL } = require('firebase/storage');
-require('dotenv').config();
+const bytelabs = require('../lib/bytelabs');
+const { GALLERY_FOLDER } = require('../lib/imageResolve');
 
-const fetchAllImages = async() => {
-    try{
-        const directoryRef = ref(storage, process.env.FIREBASE_ENDPOINT);
+async function listFolder(folderPath) {
+    try {
+        const { media = [] } = await bytelabs.listMedia(folderPath);
+        return media.map((item) => ({
+            url: item.readUrl || item.downloadUrl,
+            originalName: item.name,
+            folderPath: item.folderPath || folderPath,
+        }));
+    } catch (error) {
+        console.error('ByteLabs listMedia failed:', folderPath, error.message);
+        return [];
+    }
+}
 
-        const result = await listAll(directoryRef);
-        
-        const imageUrls = await Promise.all(
-            result.items.map(async (itemRef) => {
-                const url = await getDownloadURL(itemRef);
-                const originalName = itemRef.name;
-
-                return {
-                    url,
-                    originalName
-                };
-            })
-        );
-    
-        return imageUrls;
-    }catch(error){
-        console.error('Error fetching images:', error);
-        throw error;
-    }    
-};
+const fetchAllImages = async () => listFolder(GALLERY_FOLDER);
 
 module.exports = { fetchAllImages };

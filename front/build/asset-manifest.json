@@ -1,0 +1,37 @@
+{
+  "files": {
+    "main.css": "/static/css/main.31ef3354.css",
+    "main.js": "/static/js/main.dd91e4e9.js",
+    "static/media/LEOUDIS-Signature_WEB.png": "/static/media/LEOUDIS-Signature_WEB.c5edbc1f0ffc558ecef9.png",
+    "static/media/YPHRESIES-Background.png": "/static/media/YPHRESIES-Background.100c5c5f30699b54a5ca.png",
+    "static/media/HEADER-AboutUs_UP.jpg": "/static/media/HEADER-AboutUs_UP.59ecd123c496f51c9096.jpg",
+    "static/media/FOOTER-Background.jpg": "/static/media/FOOTER-Background.86a5ebe622e925916bb9.jpg",
+    "static/media/HEADER-Arxiki_UP.jpg": "/static/media/HEADER-Arxiki_UP.887646ed13d95dd744fa.jpg",
+    "static/media/YPHRESIES-Plaisio_2.png": "/static/media/YPHRESIES-Plaisio_2.1dfce82107085bc31eb3.png",
+    "static/media/YPHRESIES-Plaisio_3.png": "/static/media/YPHRESIES-Plaisio_3.56b57436fa4584e95197.png",
+    "static/media/YPHRESIES-Plaisio_4.png": "/static/media/YPHRESIES-Plaisio_4.0fa90f6744e23e208c32.png",
+    "static/media/YPHRESIES-Plaisio_1.png": "/static/media/YPHRESIES-Plaisio_1.56c3db1b78e80d52b564.png",
+    "static/media/BACKGROUND-Arxiki.jpg": "/static/media/BACKGROUND-Arxiki.095140e7d8467c19c0b0.jpg",
+    "static/media/PHOTO-1-AboutUs_TEXT.jpg": "/static/media/PHOTO-1-AboutUs_TEXT.b2466fd17523acd4b663.jpg",
+    "static/media/PHOTO-Plaisio_2.png": "/static/media/PHOTO-Plaisio_2.ef339cd940866bd19181.png",
+    "static/media/PHOTO-2-AboutUs_TEXT.jpg": "/static/media/PHOTO-2-AboutUs_TEXT.f88e6f8c928d6da4bd4b.jpg",
+    "static/media/PHOTO-Plaisio_4.png": "/static/media/PHOTO-Plaisio_4.7566fd759986ec437c25.png",
+    "static/media/PHOTO-3-AboutUs_TEXT.jpg": "/static/media/PHOTO-3-AboutUs_TEXT.d96c1fd898a07d0421b6.jpg",
+    "static/media/PHOTO-Plaisio_3.png": "/static/media/PHOTO-Plaisio_3.fa565bc843f777f23c63.png",
+    "static/media/PHOTO-Plaisio_1.png": "/static/media/PHOTO-Plaisio_1.ab15cd0ed32f7a9a5302.png",
+    "static/media/BIOGRAFIKO-AboutUs_BACKGROUND.jpg": "/static/media/BIOGRAFIKO-AboutUs_BACKGROUND.c953f6393d0a08b4f428.jpg",
+    "static/media/LOGO-MenuBar_UP.png": "/static/media/LOGO-MenuBar_UP.09cf30cdd79d24ac6a41.png",
+    "static/media/LOGO-Footer_LEFT.png": "/static/media/LOGO-Footer_LEFT.4b68143542ad7d149cd2.png",
+    "static/media/ICON-3_Services.svg": "/static/media/ICON-3_Services.ea2f72cd261647ca03e9257d500656cf.svg",
+    "static/media/ICON-2_AboutUs.svg": "/static/media/ICON-2_AboutUs.8991d33a58843f3e6d670f4f60ce46a8.svg",
+    "static/media/ICON-4_Products.svg": "/static/media/ICON-4_Products.ac6430339d8f8f2bf741dd8ebd615404.svg",
+    "index.html": "/index.html",
+    "static/media/ICON-1_Home.svg": "/static/media/ICON-1_Home.0b02851754263da2b2b594e3a7f70308.svg",
+    "main.31ef3354.css.map": "/static/css/main.31ef3354.css.map",
+    "main.dd91e4e9.js.map": "/static/js/main.dd91e4e9.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.31ef3354.css",
+    "static/js/main.dd91e4e9.js"
+  ]
+}

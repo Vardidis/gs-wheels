@@ -1,212 +1,233 @@
-import React, { useLayoutEffect, useState } from "react";
-import { Box, Stack, Snackbar, Typography, Grid, Chip } from '@mui/material';
-import { useNavigate } from 'react-router-dom';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Box, Stack, Snackbar, Typography, Grid, Chip, Divider } from '@mui/material';
+import { shellColors } from '../theme';
+import CategoryBreadcrumb from './ui/CategoryBreadcrumb';
+import {
+    productMatchesCategoryFilter,
+    resolveCategoryBreadcrumb,
+} from '../utils/categoryLabel';
 
-const categoryMatch = {
-    wheelchairs: 'Αμαξίδια',
-    parts: 'Ανταλλακτικά',
-    helpers: 'Βοηθήματα'
-}
-
-const subCategoryMatch = {
-    lightweight: 'Ελαφριού τύπου',
-    rubber: 'Ελαστικά',
-    test: '',
-    brakes: 'Φρένα',
-    wheels: 'Ζάντες',
-    wheelies: 'Ροδάκια'
-}
-
-const chips = [
-    'Αμαξίδια',
-    'Ανταλλακτικά',
-    'Βοηθήματα'
-]
-
-const chipsMatch = {
-    wheelchairs: 'Αμαξίδια',
-    parts: 'Ανταλλακτικά',
-    helpers: 'Βοηθήματα',    
-    rubber: 'Ελαστικά',    
-    brakes: 'Φρένα',
-    wheels: 'Ζάντες',
-    wheelies: 'Ροδάκια'
-}
-
-const ProductsTable = (props) => {
+const ProductsTable = ({
+    products,
+    categories,
+    deleteBucket,
+    setDeleteBucket,
+    deleteMode,
+    page,
+    rowsPerPage,
+    onFilteredCountChange,
+    onFilterChange,
+    onEditProduct,
+}) => {
     const [open, setOpen] = useState(false);
-    const [allChips, setAllChips] = useState([]);
-    const [filteredProducts, setFilteredProducts] = useState([]);
+    const [selectedKeys, setSelectedKeys] = useState([]);
 
-    const navigate = useNavigate();
+    const primaryCategories = useMemo(
+        () => (categories || []).filter((c) => c.kind === 'primary'),
+        [categories],
+    );
 
     const handleClose = (event, reason) => {
-        if (reason === 'clickaway') {
-          return;
-        }
-    
+        if (reason === 'clickaway') return;
         setOpen(false);
     };
 
     const handleClick = (id) => {
-        if(props.deleteBucket.includes(id)){
-            props.setDeleteBucket(prevItems => prevItems.filter(item => item !== id));
-        }else{
-            props.setDeleteBucket(prevItems => [...prevItems, id]);
+        if (deleteBucket.includes(id)) {
+            setDeleteBucket((prevItems) => prevItems.filter((item) => item !== id));
+        } else {
+            setDeleteBucket((prevItems) => [...prevItems, id]);
         }
-    }
+    };
 
-    const handleChipClick = () => {        
-        const reset = props.products;
+    const filteredProducts = useMemo(() => {
+        if (selectedKeys.length === 0) return products;
+        return products.filter((product) =>
+            selectedKeys.some((key) => productMatchesCategoryFilter(product, key, categories)),
+        );
+    }, [selectedKeys, products, categories]);
 
-        if (allChips.length === 0 || allChips.includes(0)) {
-            setFilteredProducts(reset);
-            return;
-        }
+    useEffect(() => {
+        onFilteredCountChange?.(filteredProducts.length);
+    }, [filteredProducts.length, onFilteredCountChange]);
 
-        const selectedTags = allChips.map(index => {
-            const chipLabel = chips[index - 1];
-            // Reverse match: Greek => English tag
-            return Object.keys(chipsMatch).find(
-              key => chipsMatch[key] === chipLabel
-            );
-        });
+    const paged = useMemo(
+        () => filteredProducts.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage),
+        [filteredProducts, page, rowsPerPage],
+    );
 
-        const filtered = reset.filter(product => {
-            
-            const primaryTagMatch = selectedTags.includes(product.tag);
+    const clearFilters = () => {
+        setSelectedKeys([]);
+        onFilterChange?.();
+    };
 
-            const secondaryTagMatch = selectedTags.includes(product.secTag)              
+    const toggleKey = (key) => {
+        setSelectedKeys((prev) =>
+            prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key],
+        );
+        onFilterChange?.();
+    };
 
-            return primaryTagMatch || secondaryTagMatch;
-                                   
-        });
-
-        setFilteredProducts(filtered);
-    }
-
-    useLayoutEffect(() => {
-        handleChipClick()
-    }, [allChips, props.products])
-
-    return(
-        <Box>            
-            <Snackbar
-                open={open}
-                autoHideDuration={3000}
-                onClose={handleClose}
-                message="Επιτυχής διαγραφή"
-            />   
-            <Stack
-                direction={'row'}
-                justifyContent={'space-between'}
-                alignItems={'center'}
+    return (
+        <Box
+            sx={{
+                flex: 1,
+                minHeight: 0,
+                display: 'flex',
+                flexDirection: 'column',
+                overflow: 'hidden',
+            }}
+        >
+            <Snackbar open={open} autoHideDuration={3000} onClose={handleClose} message="Επιτυχής διαγραφή" />
+            <Box
                 sx={{
-                    overflowX: 'auto',
-                    padding: '4px 0px'
+                    flexShrink: 0,
+                    px: { xs: 1.5, md: 2 },
+                    py: 1.25,
+                    borderBottom: `1px solid ${shellColors[200]}`,
+                    bgcolor: shellColors[50],
                 }}
             >
-                <Stack
-                    direction={'row'}
-                    spacing={0.5}
-                    alignItems={'center'}
-                    sx={{
-                        padding: '0px 16px'
-                    }}
-                >
+                <Stack direction="row" flexWrap="wrap" gap={0.75} alignItems="center">
                     <Chip
-                        
+                        size="small"
                         label="Όλα"
-                        variant={(allChips.length === 0 || (allChips.length === 1 && allChips[0] === 0)) ? '' : 'outlined'}
-                        onClick={()=>setAllChips([0])}
-                        onDelete={()=>setAllChips([])}
+                        variant={selectedKeys.length === 0 ? 'filled' : 'outlined'}
+                        onClick={clearFilters}
                     />
-                    {chips.map((chip, index) => (
-                        <Chip                        
-                            label={chip}
-                            variant={allChips.includes(index+1) ? '' : 'outlined'}
-                            onClick={() => setAllChips(prevItems => [...prevItems, index+1])}
-                            onDelete={()=>{
-                                setAllChips(prevItems => prevItems.filter(item => item !== index+1 && item !== 0));                                
-                            }}
+                    {primaryCategories.map((cat) => (
+                        <Chip
+                            key={cat._id || cat.key}
+                            size="small"
+                            label={cat.label}
+                            variant={selectedKeys.includes(cat.key) ? 'filled' : 'outlined'}
+                            onClick={() => toggleKey(cat.key)}
+                            onDelete={
+                                selectedKeys.includes(cat.key) ? () => toggleKey(cat.key) : undefined
+                            }
                         />
-                    ))} 
-                </Stack>                   
-            </Stack>
-            <Stack
-                spacing={1}
+                    ))}
+                </Stack>
+            </Box>
+            <Divider sx={{ flexShrink: 0 }} />
+            <Box
                 sx={{
-                    maxHeight: '90vh',
+                    flex: 1,
+                    minHeight: 0,
                     overflowY: 'auto',
-                    padding: '8px 16px'
                 }}
             >
-                {filteredProducts.map((product) => (   
-                    <Stack
-                        className={'shady'}
-                        onClick={props.deleteMode ? ()=>handleClick(product._id) : ()=>navigate(`/edit/${product._id}`)}
-                        direction={'row'}
-                        justifyContent={'space-between'}
-                        alignItems={'center'}
-                        spacing={2}
-                        sx={{
-                            border: (props.deleteMode && props.deleteBucket.includes(product._id)) ? '1px solid orangered' : '1px solid #eeeeee',
-                            bgcolor: '#fafafa',
-                            padding: 2,
-                            borderRadius: 3
-                        }}
-                    >
-                        <Stack>                            
-                            <img
-                                src={product.thumbnail}
-                                style={{
-                                    maxWidth: '80px',
-                                    maxHeight: '72px',
-                                    objectFit: 'cover',
-                                    borderRadius: '5px',
-                                    border: '1px solid rgb(242, 242, 242)'
-                                }}
-                            />
-                            <Typography>
-                                {product.title}
-                            </Typography>
-                            <Typography
-                                fontSize={14}
+                <Stack spacing={1} sx={{ p: { xs: 1.5, md: 2 } }}>
+                    {paged.map((product) => {
+                        const selected = deleteMode && deleteBucket.includes(product._id);
+                        const categoryCrumb = resolveCategoryBreadcrumb(
+                            product.tag,
+                            product.secTag,
+                            categories,
+                        );
+                        return (
+                            <Stack
+                                key={product._id}
+                                onClick={
+                                    deleteMode
+                                        ? () => handleClick(product._id)
+                                        : () => onEditProduct?.(product._id)
+                                }
+                                direction="row"
+                                justifyContent="space-between"
+                                alignItems="center"
+                                spacing={2}
                                 sx={{
-                                    color: '#999999'
+                                    border: '1px solid',
+                                    borderColor: selected ? shellColors[900] : shellColors[200],
+                                    bgcolor: selected ? shellColors[50] : '#fff',
+                                    p: 1.5,
+                                    borderRadius: 1.5,
+                                    cursor: 'pointer',
+                                    transition: 'border-color 0.15s ease, background-color 0.15s ease',
+                                    '&:hover': {
+                                        borderColor: shellColors[500],
+                                        bgcolor: shellColors[50],
+                                    },
                                 }}
                             >
-                                {categoryMatch[product.tag]} {product.secTag ? `/ ${subCategoryMatch[product.secTag]}` : ''}
-                            </Typography>
-                        </Stack>
-                        <Grid container
-                            columnSpacing={1}                                                  
-                            sx={{
-                                width: 'fit-content'                                
-                            }}                         
-                        >   
-                            {product.sub.map(subImg => (          
-                                <Grid item>                     
-                                    <img
-                                        src={subImg}
-                                        key={subImg}
-                                        alt=''
-                                        style={{                                            
-                                            maxWidth: '100%',  
-                                            maxHeight: 40,                                                                                  
-                                            objectFit: 'cover',
-                                            border: '1px solid #eeeeee',
-                                            borderRadius: 3
+                                <Stack direction="row" spacing={1.5} alignItems="center" sx={{ minWidth: 0 }}>
+                                    <Box
+                                        sx={{
+                                            width: 72,
+                                            height: 72,
+                                            flexShrink: 0,
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            borderRadius: 1,
+                                            border: `1px solid ${shellColors[200]}`,
+                                            bgcolor: shellColors[50],
+                                            overflow: 'hidden',
                                         }}
-                                    /> 
-                                </Grid>                               
-                            ))}
-                        </Grid>                                                                                                                                         
-                    </Stack>
-                ))}
-            </Stack>                
-        </Box>    
+                                    >
+                                        <img
+                                            src={product.thumbnail}
+                                            alt=""
+                                            style={{
+                                                maxWidth: '100%',
+                                                maxHeight: '100%',
+                                                objectFit: 'contain',
+                                            }}
+                                        />
+                                    </Box>
+                                    <Box sx={{ minWidth: 0 }}>
+                                        <Typography variant="body2" fontWeight={600} noWrap>
+                                            {product.title}
+                                        </Typography>
+                                        <CategoryBreadcrumb
+                                            variant="caption"
+                                            primary={categoryCrumb.primary}
+                                            secondary={categoryCrumb.secondary}
+                                        />
+                                    </Box>
+                                </Stack>
+                                <Grid container columnSpacing={0.5} sx={{ width: 'auto', flexShrink: 0 }}>
+                                    {product.sub?.map((subImg) => (
+                                        <Grid item key={subImg}>
+                                            <Box
+                                                sx={{
+                                                    width: 40,
+                                                    height: 40,
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'center',
+                                                    border: `1px solid ${shellColors[200]}`,
+                                                    borderRadius: 0.75,
+                                                    overflow: 'hidden',
+                                                    bgcolor: shellColors[50],
+                                                }}
+                                            >
+                                                <img
+                                                    src={subImg}
+                                                    alt=""
+                                                    style={{
+                                                        maxWidth: '100%',
+                                                        maxHeight: '100%',
+                                                        objectFit: 'contain',
+                                                    }}
+                                                />
+                                            </Box>
+                                        </Grid>
+                                    ))}
+                                </Grid>
+                            </Stack>
+                        );
+                    })}
+                    {paged.length === 0 && (
+                        <Typography variant="body2" color="text.secondary" sx={{ py: 2, textAlign: 'center' }}>
+                            Δεν βρέθηκαν προϊόντα για τα επιλεγμένα φίλτρα
+                        </Typography>
+                    )}
+                </Stack>
+            </Box>
+        </Box>
     );
-}
+};
 
 export default ProductsTable;

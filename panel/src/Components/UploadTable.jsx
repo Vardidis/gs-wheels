@@ -1,49 +1,82 @@
-import React, { useContext } from "react";
-import { ImageList, ImageListItem } from '@mui/material';
-import { Context } from "./Context";
+import React, { useContext } from 'react';
+import { Box, ImageList, ImageListItem } from '@mui/material';
+import { Context } from './Context';
+import { shellColors } from '../theme';
 
-const UploadTable = (props) => {
-    const {allImages, isDesktop} = useContext(Context);
+const UploadTable = ({ item, setItem, images, preserveAspect }) => {
+    const { isDesktop, allImages } = useContext(Context);
+    const list = images !== undefined ? images : allImages;
 
     const handleImageClick = (filename) => {
-        props.setItem(filename)
+        setItem(item === filename ? null : filename);
     };
 
-    return(                            
+    return (
         <ImageList
-            cols={isDesktop ? 3 : 2}            
-            gap={8}  
-            sx={{
-                maxHeight: 'calc(100vh - 124px)',
-            }}                    
+            cols={isDesktop ? 4 : 2}
+            gap={12}
+            variant={preserveAspect ? 'standard' : 'masonry'}
+            sx={{ m: 0, width: '100%' }}
         >
-            {allImages.map((image, index) => {
-                return(
-                    <ImageListItem
-                        key={index}
-                        onClick={() => handleImageClick(image.originalName)}
-                        sx={{
-                            cursor: 'pointer',                            
-                            border: props.item === image.originalName ? '1px solid orangered' : '1px solid #eeeeee',                                                     
-                            borderRadius: 3,
-                            overflow: 'hidden',                          
-                            objectFit: 'cover'
-                        }}
-                    >
+            {list.map((image) => (
+                <ImageListItem
+                    key={image.originalName || image.url}
+                    onClick={() => handleImageClick(image.originalName)}
+                    sx={{
+                        cursor: 'pointer',
+                        border: '1px solid',
+                        borderColor: item === image.originalName ? shellColors[900] : shellColors[200],
+                        borderRadius: 1.5,
+                        overflow: 'hidden',
+                        bgcolor: shellColors[50],
+                        transition: 'border-color 0.15s ease',
+                        '&:hover': { borderColor: shellColors[500] },
+                    }}
+                >
+                    {preserveAspect ? (
+                        <Box
+                            sx={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                width: '100%',
+                                minHeight: 140,
+                                maxHeight: 240,
+                                p: 1,
+                            }}
+                        >
+                            <Box
+                                component="img"
+                                src={image.url}
+                                alt={image.originalName}
+                                loading="lazy"
+                                sx={{
+                                    display: 'block',
+                                    maxWidth: '100%',
+                                    maxHeight: 220,
+                                    width: 'auto',
+                                    height: 'auto',
+                                    objectFit: 'contain',
+                                }}
+                            />
+                        </Box>
+                    ) : (
                         <img
-                            srcSet={image.url}
                             src={image.url}
                             alt={image.originalName}
                             loading="lazy"
                             style={{
-                                height: 248
+                                height: 200,
+                                width: '100%',
+                                objectFit: 'cover',
+                                display: 'block',
                             }}
                         />
-                    </ImageListItem>
-                )
-            })}
+                    )}
+                </ImageListItem>
+            ))}
         </ImageList>
     );
-}
+};
 
 export default UploadTable;

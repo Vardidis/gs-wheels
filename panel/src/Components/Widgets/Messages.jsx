@@ -1,68 +1,47 @@
 import React, { useContext } from 'react';
-import { Box, Grid, Stack, Typography } from '@mui/material';
+import { Stack, Typography } from '@mui/material';
 import { Context } from '../Context';
+import DashboardWidget from '../ui/DashboardWidget';
+import { shellColors } from '../../theme';
+
+const rowSx = {
+    bgcolor: shellColors[50],
+    border: `1px solid ${shellColors[200]}`,
+    borderRadius: 1.5,
+    px: 1.25,
+    py: 0.75,
+};
 
 const Messages = () => {
-    const {allMessages} = useContext(Context);
+    const { allMessages } = useContext(Context);
 
     return (
-        <Stack
-            spacing={2}            
-        >
-            <Typography
-                fontSize={24}
-                textAlign={'center'}
-            >
-                Μηνύματα
-            </Typography>
-            <Stack
-                direction={'row'}
-                spacing={1}
-                alignItems={'center'}
-                justifyContent={'end'}
-            >
-                <Typography
-                    fontSize={14}
-                    fontWeight={'bold'}
-                >
-                    Συνολικά
-                </Typography>
-                <Typography>
-                    {allMessages.length}
-                </Typography>
-            </Stack>
-            <Stack
-                spacing={0.5}
-            >            
-                {allMessages.map((message, index) => (
-                    <Stack                      
-                        direction={'row'}
-                        alignItems={'center'}
-                        justifyContent={'space-between'}
-                        sx={{
-                            bgcolor: '#f5f5f5',
-                            padding: '4px 8px',
-                            borderRadius: 1,
-                            color: '#232323'
-                        }}
-                    >                           
-                        <Typography
-                            fontWeight={'bold'}
-                            fontSize={15}
-                        >
+        <DashboardWidget title="Μηνύματα" count={allMessages.length}>
+            <Stack spacing={0.75}>
+                {allMessages.slice(0, 4).map((message) => (
+                    <Stack
+                        key={message._id}
+                        direction="row"
+                        alignItems="center"
+                        justifyContent="space-between"
+                        gap={1}
+                        sx={rowSx}
+                    >
+                        <Typography variant="body2" fontWeight={600} noWrap>
                             {message.name}
                         </Typography>
-                        <Typography
-                            sx={{                                
-                                opacity: 0.9
-                            }}
-                        >
+                        <Typography variant="caption" color="text.secondary" noWrap>
                             {message.email}
-                        </Typography>                                                    
+                        </Typography>
                     </Stack>
-                ))}           
+                ))}
+                {allMessages.length === 0 && (
+                    <Typography variant="body2" color="text.secondary">
+                        Δεν υπάρχουν μηνύματα
+                    </Typography>
+                )}
             </Stack>
-        </Stack>
+        </DashboardWidget>
     );
 };
 

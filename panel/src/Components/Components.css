@@ -1,19 +1,15 @@
-.selected{
-    background-color: #f9a553;
+.selected td {
+    background-color: #fef3c7;
 }
 
-.selected:hover{
-    background-color: #ffc081;
+.table-row:hover td {
+    background-color: #fafafa;
 }
 
-.table-row:hover{
-    background-color: rgb(242, 242, 242);
+.navlink {
+    color: white;
 }
 
-.navlink{
-    color: white;    
-}
-
-.navlink.active{
-    color: orangered; 
+.navlink.active {
+    color: orangered;
 }

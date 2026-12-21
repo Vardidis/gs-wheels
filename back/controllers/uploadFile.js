@@ -1,26 +1,32 @@
-const {storage} = require('../lib/firebase');
-const { ref, uploadBytes } = require("firebase/storage");
+const bytelabs = require('../lib/bytelabs');
+const { GALLERY_FOLDER } = require('../lib/imageResolve');
 
 const uploadImage = async (req, res) => {
-    try { 
-      const file = req.file;
+    try {
+        const file = req.file;
 
-      if (!file) {
-        return res.status(400).send("No file uploaded.");
-      }
+        if (!file) {
+            return res.status(400).json({ error: 'No file uploaded.' });
+        }
 
-      const storageRef = ref(storage, `${file.originalname}`);
-      const metadata = {
-        contentType: file.mimetype
-      }
+        const media = await bytelabs.uploadBuffer({
+            buffer: file.buffer,
+            fileName: file.originalname,
+            contentType: file.mimetype,
+            folderPath: GALLERY_FOLDER,
+        });
 
-      await uploadBytes(storageRef, file.buffer, metadata);
+        const readUrl = media?.readUrl || media?.downloadUrl;
 
-      res.status(200).send("File uploaded successfully!");
-      
+        return res.status(200).json({
+            success: true,
+            readUrl,
+            name: file.originalname,
+            folderPath: GALLERY_FOLDER,
+        });
     } catch (error) {
-      console.error("Error uploading file:", error);
-      res.status(500).send("Error uploading file: " + error.message);
+        console.error('Error uploading file:', error);
+        return res.status(500).json({ error: error.message });
     }
 };
 

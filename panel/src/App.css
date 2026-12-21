@@ -39,11 +39,11 @@
 
 .shady{
   cursor: pointer;
-  transition: box-shadow 0.3s ease;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .shady:hover{
-  box-shadow: 2px 2px 16px rgb(109, 109, 109);
+  background-color: #fafafa;
 }
 
 .error-hoverable{

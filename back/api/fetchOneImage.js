@@ -1,17 +1,5 @@
-const { storage } = require('../lib/firebase');
-const { ref, getDownloadURL } = require('firebase/storage');
-require('dotenv').config();
+const { resolveImageRef } = require('../lib/imageResolve');
 
-const getImage = async (fileName) => {
-    try {   
-        const file = ref(storage, `${process.env.FIREBASE_ENDPOINT + fileName}`);
-        const url = await getDownloadURL(file);
-
-        await Promise.all([url]);   
-        return url;
-    } catch (error) {        
-        throw error;
-    }
-};
+const getImage = async (ref) => resolveImageRef(ref);
 
 module.exports = { getImage };

@@ -1,69 +1,52 @@
 import React, { useContext } from 'react';
-import { Box, Stack, Typography } from '@mui/material';
+import { Stack, Typography } from '@mui/material';
 import { Context } from '../Context';
+import DashboardWidget from '../ui/DashboardWidget';
+import { shellColors } from '../../theme';
 
 const SucStories = () => {
-    const {allStories} = useContext(Context);
+    const { allStories } = useContext(Context);
 
     return (
-        <Stack
-            spacing={2}
-        >
-            <Typography
-                fontSize={24}
-                textAlign={'center'}
-            >
-                Success Stories
-            </Typography>
-            <Stack
-                direction={'row'}
-                spacing={1}
-                alignItems={'center'}
-                justifyContent={'end'}
-            >
-                <Typography
-                    fontWeight={'bold'}
-                    fontSize={14}
-                >
-                    Συνολικά
-                </Typography>
-                <Typography>
-                    {allStories.length}
-                </Typography>
-            </Stack>
-            <Stack
-                spacing={0.5}
-            >            
-                {allStories.map(story => (
-                    <Stack                      
-                        direction={'row'}
-                        alignItems={'center'}
-                        justifyContent={'space-between'}
+        <DashboardWidget title="Success stories" count={allStories.length}>
+            <Stack spacing={0.75}>
+                {allStories.slice(0, 4).map((story) => {
+                    const iconSrc = story.icon;
+                    return (
+                    <Stack
+                        key={story._id || story.name}
+                        direction="row"
+                        alignItems="center"
+                        justifyContent="space-between"
+                        gap={1}
                         sx={{
-                            bgcolor: '#f5f5f5',
-                            padding: '4px 8px',
-                            borderRadius: 1
+                            bgcolor: shellColors[50],
+                            border: `1px solid ${shellColors[200]}`,
+                            borderRadius: 1.5,
+                            px: 1.25,
+                            py: 0.75,
                         }}
                     >
-                        <Stack
-                            direction={'row'}
-                            alignItems={'center'}
-                            spacing={1}
-                        >
-                            <img
-                                src={story.icon}
-                            />
-                            <Typography>
+                        <Stack direction="row" alignItems="center" spacing={1} sx={{ minWidth: 0 }}>
+                            {iconSrc && (
+                                <img
+                                    src={iconSrc}
+                                    alt=""
+                                    style={{ width: 28, height: 28, borderRadius: 6, objectFit: 'cover' }}
+                                />
+                            )}
+                            <Typography variant="body2" fontWeight={600} noWrap>
                                 {story.name}
                             </Typography>
-                        </Stack>                    
-                        <Typography>
+                        </Stack>
+                        <Typography variant="caption" color="text.secondary" noWrap>
                             {story.title}
                         </Typography>
                     </Stack>
-                ))}           
+                    );
+                })}
             </Stack>
-        </Stack>
+        </DashboardWidget>
     );
 };
 
