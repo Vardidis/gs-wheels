@@ -1,5 +1,5 @@
 import React from "react";
-import { Box, Stack, Typography, Grid } from "@mui/material";
+import { Stack, Typography, Grid } from "@mui/material";
 import { library } from '@fortawesome/fontawesome-svg-core';
 import { faHandshakeAngle, faBook, faWheelchairMove, faLinkSlash } from '@fortawesome/free-solid-svg-icons';
 import TextWindow from "./TextWindow";
@@ -7,11 +7,13 @@ import { useState } from "react";
 import { useContext } from "react";
 import { Context } from "../Context";
 import { useEffect } from "react";
+import { textItem } from "../../utils/textItem";
 
 library.add(faHandshakeAngle, faBook, faWheelchairMove, faLinkSlash);
 
 const CustomWheels = () => {
     const {allTexts, isDesktop} = useContext(Context);
+    const section = allTexts[5];
     const [loading, setLoading] = useState(true);
 
     const boxSets = {    
@@ -50,7 +52,7 @@ const CustomWheels = () => {
                     color: '#30343f'
                 }}
             >
-                {allTexts[5].placeText}
+                {section?.placeText ?? ''}
             </Typography>                                                  
             <Stack spacing={4} alignItems='center' sx={boxSets}>
                 <Typography variant='h6' sx={titleSets}>
@@ -71,7 +73,7 @@ const CustomWheels = () => {
                             paddingLeft: 1
                         }}
                     >  
-                        <TextWindow title={allTexts[5].items[0].title} text={allTexts[5].items[0].text}/>                        
+                        <TextWindow {...textItem(section, 'items', 0)} />                        
                     </Grid>
                     <Grid item xs={12} sm={6}
                         sx={{
@@ -79,7 +81,7 @@ const CustomWheels = () => {
                             paddingLeft: 1
                         }}
                     >
-                        <TextWindow title={allTexts[5].items[1].title} text={allTexts[5].items[1].text}/>                        
+                        <TextWindow {...textItem(section, 'items', 1)} />                        
                     </Grid>
                     <Grid item xs={12} sm={6}
                         sx={{
@@ -87,7 +89,7 @@ const CustomWheels = () => {
                             paddingLeft: 1
                         }}
                     >
-                        <TextWindow title={allTexts[5].items[2].title} text={allTexts[5].items[2].text}/>                                                
+                        <TextWindow {...textItem(section, 'items', 2)} />                                                
                     </Grid>
                     <Grid item xs={12} sm={6}
                         sx={{
@@ -95,7 +97,7 @@ const CustomWheels = () => {
                             paddingLeft: 1
                         }}
                     >
-                        <TextWindow title={allTexts[5].items[3].title} text={allTexts[5].items[3].text}/>                                                
+                        <TextWindow {...textItem(section, 'items', 3)} />                                                
                     </Grid>                      
                 </Grid>                                
             </Stack>    
@@ -124,7 +126,7 @@ const CustomWheels = () => {
                             paddingLeft: 1
                         }}
                     >
-                        <TextWindow title={allTexts[5].items2[0].title} text={allTexts[5].items2[0].text}/>                        
+                        <TextWindow {...textItem(section, 'items2', 0)} />                        
                     </Grid>
                     <Grid item
                         size={{
@@ -137,7 +139,7 @@ const CustomWheels = () => {
                             paddingLeft: 1
                         }}
                     >
-                        <TextWindow title={allTexts[5].items2[1].title} text={allTexts[5].items2[1].text}/>                        
+                        <TextWindow {...textItem(section, 'items2', 1)} />                        
                     </Grid>
                     <Grid item
                         size={{
@@ -150,7 +152,7 @@ const CustomWheels = () => {
                             paddingLeft: 1
                         }}
                     >
-                        <TextWindow title={allTexts[5].items2[2].title} text={allTexts[5].items2[2].text}/>                                               
+                        <TextWindow {...textItem(section, 'items2', 2)} />                                               
                     </Grid>
                 </Grid>              
             </Stack>    
@@ -170,7 +172,7 @@ const CustomWheels = () => {
                             paddingLeft: 1
                         }}
                     >
-                        <TextWindow title={allTexts[5].items3[0].title} text={allTexts[5].items3[0].text}/>                        
+                        <TextWindow {...textItem(section, 'items3', 0)} />                        
                     </Grid>
                     <Grid item
                         size={{
@@ -183,7 +185,7 @@ const CustomWheels = () => {
                             paddingLeft: 1
                         }}
                     >
-                        <TextWindow title={allTexts[5].items3[1].title} text={allTexts[5].items3[1].text}/>                        
+                        <TextWindow {...textItem(section, 'items3', 1)} />                        
                     </Grid>
                     <Grid item
                         size={{
@@ -196,7 +198,7 @@ const CustomWheels = () => {
                             paddingLeft: 1
                         }}
                     >
-                        <TextWindow title={allTexts[5].items3[2].title} text={allTexts[5].items3[2].text}/>                                              
+                        <TextWindow {...textItem(section, 'items3', 2)} />                                              
                     </Grid>                        
                 </Grid>                            
                 <Typography>

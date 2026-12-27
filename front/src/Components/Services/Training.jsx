@@ -51,7 +51,7 @@ const Training = () => {
         if(allTexts.length > 0){
             setLoading(false);
         }
-    }, [allTexts])
+    }, [allTexts, anchor])
 
     if(loading){
         return(
@@ -77,6 +77,7 @@ const Training = () => {
         >             
             <img
                 src={Header}
+                alt=""
                 style={{
                     width: '100%'
                 }}

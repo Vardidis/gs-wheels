@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Typography, Tabs, Tab, Box, Stack, Paper, Grid, Divider } from '@mui/material';
+import { Typography, Tabs, Tab, Box, Stack, Grid, Divider } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import YouTube from 'react-youtube';
 import { useEffect } from "react";
@@ -205,8 +205,6 @@ const TripleBox = (props) => {
 }
 
 const TabButton = ({title, index, handleMainChange, mainValue}) => {
-    const {isDesktop} = useContext(Context);
-
     return(
         <Box
             className={'spread-shade'}
@@ -281,6 +279,7 @@ const AboutSlider = () => {
             >
                 <img
                     src={Header}
+                    alt=""
                     style={{
                         width: '100%'
                     }}
@@ -359,6 +358,7 @@ const AboutSlider = () => {
                                 >                                   
                                     <img
                                         src={Image1}
+                                        alt=""
                                         style={{
                                             width: '100%',
                                             height: 300,
@@ -368,6 +368,7 @@ const AboutSlider = () => {
                                     />                                    
                                     <img
                                         src={Image2}
+                                        alt=""
                                         style={{
                                             width: '100%',
                                             height: 300,
@@ -377,6 +378,7 @@ const AboutSlider = () => {
                                     />                                    
                                     <img
                                         src={Image3}
+                                        alt=""
                                         style={{
                                             width: '100%',
                                             height: 300,

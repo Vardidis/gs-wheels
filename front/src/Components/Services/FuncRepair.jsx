@@ -1,5 +1,5 @@
 import React from "react";
-import { Box,Stack, Typography, Grid } from "@mui/material";
+import { Stack, Typography, Grid } from "@mui/material";
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import { Link } from 'react-router-dom';
 import Background from '../../assets/BACKGROUND-Arxiki.jpg';
@@ -49,6 +49,7 @@ const FuncRepair = () => {
         >
             <img
                 src={Header}
+                alt=""
                 style={{
                     width: '100%'
                 }}

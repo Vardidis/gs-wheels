@@ -1,5 +1,5 @@
 import React, {useContext, useEffect, useState} from "react";
-import { Box, Grid, Stack, Typography, keyframes, Tabs, Tab, Divider } from "@mui/material";
+import { Box, Grid, Stack, Typography, keyframes, Tabs, Tab } from "@mui/material";
 import { library } from '@fortawesome/fontawesome-svg-core';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faHandshakeAngle, faBook, faWheelchairMove, faLinkSlash } from '@fortawesome/free-solid-svg-icons';
@@ -124,7 +124,7 @@ const FuncBasic = () => {
         if(allTexts.length > 0){
             setLoading(false);
         }
-    }, [allTexts])
+    }, [allTexts, anchor])
 
     if(loading){
         return(
@@ -145,6 +145,7 @@ const FuncBasic = () => {
         >
             <img
                 src={Header}
+                alt=""
                 style={{
                     width: '100%'
                 }}

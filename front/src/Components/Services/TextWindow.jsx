@@ -1,5 +1,5 @@
 import React from "react";
-import { Box, Stack, Typography } from "@mui/material";
+import { Stack, Typography } from "@mui/material";
 
 const TextWindow = (props) => {
     return(        
@@ -13,7 +13,7 @@ const TextWindow = (props) => {
                     color: '#d85704'
                 }}
             >
-                {props.title}
+                {props.title ?? ''}
             </Typography>
             <Typography
                 fontSize={16}
@@ -21,7 +21,7 @@ const TextWindow = (props) => {
                     color: '#30343f'
                 }}
             >
-                {props.text}
+                {props.text ?? ''}
             </Typography>
         </Stack>                            
     );

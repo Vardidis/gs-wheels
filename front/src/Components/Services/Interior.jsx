@@ -34,12 +34,7 @@ const Interior = () => {
                 paddingBottom: 12                
             }}
         >
-            <img
-                src={Header}
-                style={{
-                    width: '100%',                                       
-                }}
-            />
+            <img src={Header} alt="GS Wheelchairs services" style={{ width: '100%' }} />
             <Stack
                 spacing={8}
                 alignItems='center'

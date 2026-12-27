@@ -1,5 +1,5 @@
 import React, { useContext } from 'react';
-import { Box, Divider, Stack, Typography } from '@mui/material';
+import { Divider, Stack, Typography } from '@mui/material';
 import RoomIcon from '@mui/icons-material/Room';
 import LocalPhoneIcon from '@mui/icons-material/LocalPhone';
 import EmailIcon from '@mui/icons-material/Email';
@@ -37,6 +37,7 @@ const Footer = () => {
                 >
                     <img
                         src={FooterLogo}
+                        alt=""
                         style={{
                             maxWidth: 192
                         }}
@@ -257,6 +258,7 @@ const Footer = () => {
                         </Typography>
                         <img
                             src={GWatermark}
+                            alt=""
                             style={{
                                 width: 150
                             }}
@@ -340,6 +342,7 @@ const Footer = () => {
                         </Stack>
                         <img
                             src={FooterLogo}
+                            alt=""
                             style={{
                                 maxWidth: 56
                             }}
@@ -497,6 +500,7 @@ const Footer = () => {
                             </Typography>
                             <img
                                 src={GWatermark}
+                                alt=""
                                 style={{
                                     width: 150
                                 }}

@@ -3,7 +3,6 @@ import { NavLink } from 'react-router-dom';
 import { List, ListItem, ListItemText, Box } from '@mui/material';
 import { Context } from "./Context";
 import { library } from '@fortawesome/fontawesome-svg-core';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faHouse, faClipboard, faShop, faAddressCard, faGraduationCap } from '@fortawesome/free-solid-svg-icons';
 import {ReactComponent as HomeIcon} from '../assets/ICON-1_Home.svg';
 import {ReactComponent as AboutIcon} from '../assets/ICON-2_AboutUs.svg';
@@ -12,8 +11,7 @@ import {ReactComponent as ProductsIcon} from '../assets/ICON-4_Products.svg';
 library.add(faHouse, faClipboard, faShop, faAddressCard, faGraduationCap);
 
 const Menulist = () => {
-    const {isDesktop, setNavSelection, navSelection} = useContext(Context);
-    const iconSize = isDesktop ? 'md' : 'lg';
+    const { isDesktop, setNavSelection, navSelection } = useContext(Context);
 
     useEffect(()=>{
         const allEls = document.getElementsByClassName('hoverable');

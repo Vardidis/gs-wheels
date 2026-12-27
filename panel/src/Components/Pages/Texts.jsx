@@ -16,6 +16,39 @@ import { shellColors } from '../../theme';
 import { Context } from '../Context';
 import { useAppBarActions } from '../AppBarActionsContext';
 import { panelButtonPrimary } from '../ui/panelButtons';
+import axios from 'axios';
+
+function listItems(doc, key = 'items') {
+  const list = doc?.[key];
+  return Array.isArray(list) ? list : [];
+}
+
+function mergeTextDrafts(prev, drafts) {
+  const next = [...prev];
+  const apply = (index, patch) => {
+    if (patch == null || !prev[index]) return;
+    const cleaned = { ...patch };
+    ['items', 'items2', 'items3'].forEach((key) => {
+      if (cleaned[key] === undefined) delete cleaned[key];
+    });
+    next[index] = { ...prev[index], ...cleaned };
+  };
+
+  apply(0, drafts.main);
+  apply(1, drafts.services);
+  apply(2, drafts.services2);
+  apply(3, drafts.services3);
+  apply(4, drafts.training);
+  apply(5, drafts.training2);
+  apply(6, drafts.inter);
+  apply(7, drafts.coach);
+  apply(8, drafts.about);
+  apply(9, drafts.about2);
+  apply(10, drafts.about3);
+  apply(11, drafts.about4);
+
+  return next;
+}
 
 const TEXT_TABS = [
   { id: 0, label: 'Αρχική' },
@@ -26,17 +59,19 @@ const TEXT_TABS = [
   { id: 5, label: 'Συμβουλευτική' },
 ];
 
-const TitleBox = ({title, text, func, setFunc, index}) => {
+const TitleBox = ({ title, text, func, setFunc, index, itemsKey = 'items' }) => {
+  const row = func?.[itemsKey]?.[index];
+
   const handleChange = (e, tag) => {
     const val = e.target.value;
-    let arr = [...func.items];
-     
-    if(tag === 'title'){
-      arr[index].title = val;
-    }else if(tag === 'text'){
-      arr[index].text = val;
-    }
-    setFunc((...prev) => ({...prev.items, items: arr}));  
+    setFunc((prev) => {
+      const arr = [...(prev?.[itemsKey] ?? [])];
+      const entry = { ...(arr[index] ?? { title: '', text: '' }) };
+      if (tag === 'title') entry.title = val;
+      else if (tag === 'text') entry.text = val;
+      arr[index] = entry;
+      return { ...prev, [itemsKey]: arr };
+    });
   };
 
   return(
@@ -45,8 +80,7 @@ const TitleBox = ({title, text, func, setFunc, index}) => {
     >
       <TextField
         onChange={(e)=>handleChange(e, 'title')}
-        defaultValue={title}
-        value={func.items[index].title}
+        value={row?.title ?? title ?? ''}
         sx={{
           "& .MuiInputBase-root": {
             color: "#231F20",
@@ -59,8 +93,7 @@ const TitleBox = ({title, text, func, setFunc, index}) => {
       />   
       <TextField
         onChange={(e)=>handleChange(e, 'text')}
-        defaultValue={text}
-        value={func.items[index].text}
+        value={row?.text ?? text ?? ''}
         multiline
         sx={{
           "& .MuiInputBase-root": {
@@ -104,21 +137,24 @@ const PlaceBox = ({ text, func, setFunc, tag }) => {
   );
 }
 
-const TextBox = ({text, func, index, setFunc}) => {
+const TextBox = ({ text, func, index, setFunc, itemsKey = 'items' }) => {
+  const row = func?.[itemsKey]?.[index];
+
   const handleChange = (e) => {
     const val = e.target.value;
-    let arr = [...func.items];
-     
-    arr[index].text = val;    
-    setFunc((...prev) => ({...prev.items, items: arr}));  
-  }  
+    setFunc((prev) => {
+      const arr = [...(prev?.[itemsKey] ?? [])];
+      const entry = { ...(arr[index] ?? { title: '', text: '' }), text: val };
+      arr[index] = entry;
+      return { ...prev, [itemsKey]: arr };
+    });
+  };
 
   return(
     <Stack>                        
       <TextField
         onChange={handleChange}
-        defaultValue={text}
-        value={func.items[index].text}
+        value={row?.text ?? text ?? ''}
         multiline
         sx={{
           "& .MuiInputBase-root": {
@@ -133,7 +169,7 @@ const TextBox = ({text, func, index, setFunc}) => {
 }
 
 const Texts = () => {
-  const {allTexts, setAllTexts, submitTexts} = useContext(Context);
+  const { allTexts, setAllTexts } = useContext(Context);
   const { setAppBarActions } = useAppBarActions();
   const [stage, setStage] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -155,18 +191,18 @@ const Texts = () => {
 
   useEffect(() => {   
     if(allTexts.length > 0){
-      setMain({   
-        items: allTexts[0].items
+      setMain({
+        items: listItems(allTexts[0]),
       });
       setAbout({
         placeText: allTexts[8].placeText,
         placeText2: allTexts[8].placeText2,
         placeText3: allTexts[8].placeText3,
-        items: allTexts[8].items
+        items: listItems(allTexts[8]),
       });
       setAbout2({
         placeText: allTexts[9].placeText,
-        items: allTexts[9].items
+        items: listItems(allTexts[9]),
       });
       setAbout3({
         placeText: allTexts[10].placeText
@@ -176,32 +212,32 @@ const Texts = () => {
       });
       setServices({
         placeText: allTexts[1].placeText,
-        items: allTexts[1].items
+        items: listItems(allTexts[1]),
       });
-      setServices2({    
-        items: allTexts[2].items
+      setServices2({
+        items: listItems(allTexts[2]),
       });
       setServices3({
         placeText: allTexts[3].placeText,
-        items: allTexts[3].items,
-        items2: allTexts[3].items2
+        items: listItems(allTexts[3]),
+        items2: listItems(allTexts[3], 'items2'),
       });
-      setTraining({    
-        items: allTexts[4].items
+      setTraining({
+        items: listItems(allTexts[4]),
       });
-      setTraining2({    
-        items: allTexts[5].items,
-        items2: allTexts[5].items2,
-        items3: allTexts[5].items3
+      setTraining2({
+        items: listItems(allTexts[5]),
+        items2: listItems(allTexts[5], 'items2'),
+        items3: listItems(allTexts[5], 'items3'),
       });
-      setInter({    
+      setInter({
         placeText: allTexts[6].placeText,
-        items: allTexts[6].items,
-        items2: allTexts[6].items2
+        items: listItems(allTexts[6]),
+        items2: listItems(allTexts[6], 'items2'),
       });
-      setCoach({    
+      setCoach({
         placeText: allTexts[7].placeText,
-        items: allTexts[7].items,
+        items: listItems(allTexts[7]),
       });
       
       setLoading(false);
@@ -211,21 +247,24 @@ const Texts = () => {
   }, [allTexts])
 
   const handleSave = useCallback(() => {
-    setAllTexts((...prev) => [
-      {...prev[0], main},
-      {...prev[8], about},
-      {...prev[9], about2},
-      {...prev[10], about3},
-      {...prev[11], about4},  
-      {...prev[1], services},
-      {...prev[2], services2},
-      {...prev[3], services3},
-      {...prev[4], training},
-      {...prev[5], training2},
-      {...prev[6], inter},
-      {...prev[7], coach}
-    ]);
-    submitTexts();    
+    setAllTexts((prev) => {
+      const next = mergeTextDrafts(prev, {
+        main,
+        about,
+        about2,
+        about3,
+        about4,
+        services,
+        services2,
+        services3,
+        training,
+        training2,
+        inter,
+        coach,
+      });
+      axios.post(`${process.env.REACT_APP_BACKEND}/submit-texts`, { texts: next });
+      return next;
+    });
     setSnackbarText('Οι αλλαγές αποθηκεύτηκαν!');
     setSnackbarOpen(true);
   }, [
@@ -240,7 +279,6 @@ const Texts = () => {
     services2,
     services3,
     setAllTexts,
-    submitTexts,
     training,
     training2,
   ]);
@@ -321,7 +359,7 @@ const Texts = () => {
               columnSpacing={1}
               rowSpacing={1}                 
             > 
-              {allTexts[0].items.map((text, index) => {               
+              {listItems(allTexts[0]).map((text, index) => {               
                 return(
                   <Grid item
                     size={{
@@ -362,7 +400,7 @@ const Texts = () => {
                   columnSpacing={1}
                   rowSpacing={1}               
                 >
-                  {allTexts[8].items.map((text, index) => {
+                  {listItems(allTexts[8]).map((text, index) => {
                     return(
                       <Grid item
                         size={{
@@ -401,7 +439,7 @@ const Texts = () => {
                   columnSpacing={1}
                   rowSpacing={1}
                 >              
-                  {allTexts[9].items.map((text, index) => {
+                  {listItems(allTexts[9]).map((text, index) => {
                     return(
                       <Grid item
                         size={{
@@ -474,7 +512,7 @@ const Texts = () => {
                   columnSpacing={1}
                   rowSpacing={1}
                 >
-                  {allTexts[1].items.map((text, index) => {
+                  {listItems(allTexts[1]).map((text, index) => {
                     return(
                       <Grid item
                         size={{
@@ -511,7 +549,7 @@ const Texts = () => {
                   columnSpacing={1}
                   rowSpacing={1}
                 >              
-                  {allTexts[2].items.map((text, index) => {
+                  {listItems(allTexts[2]).map((text, index) => {
                     return(
                       <Grid item
                         size={{
@@ -549,7 +587,7 @@ const Texts = () => {
                   columnSpacing={1}
                   rowSpacing={1}
                 >
-                  {allTexts[3].items.map((text, index) => {
+                  {listItems(allTexts[3]).map((text, index) => {
                     return(
                       <Grid item
                         size={{
@@ -571,7 +609,7 @@ const Texts = () => {
                   columnSpacing={1}
                   rowSpacing={1}
                 >
-                  {allTexts[3].items2.map((text, index) => {
+                  {listItems(allTexts[3], 'items2').map((text, index) => {
                     return(
                       <Grid item
                         size={{
@@ -584,7 +622,7 @@ const Texts = () => {
                           borderRadius: 3,  
                         }}                 
                       >
-                        <TextBox text={text.text} func={services3} index={index} setFunc={setServices3}/>
+                        <TextBox text={text.text} func={services3} index={index} setFunc={setServices3} itemsKey="items2" />
                       </Grid>
                     );
                   })}          
@@ -612,7 +650,7 @@ const Texts = () => {
                   columnSpacing={1}
                   rowSpacing={1}
                 >
-                  {allTexts[4].items.map((text, index) => {
+                  {listItems(allTexts[4]).map((text, index) => {
                     return(
                       <Grid item
                         size={{
@@ -649,7 +687,7 @@ const Texts = () => {
                   columnSpacing={1}
                   rowSpacing={1}
                 >
-                  {allTexts[5].items.map((text, index) => {
+                  {listItems(allTexts[5]).map((text, index) => {
                     return(
                       <Grid item
                         size={{
@@ -662,7 +700,7 @@ const Texts = () => {
                           borderRadius: 3,  
                         }}                                               
                       >
-                        <TitleBox title={text.title} text={text.text} func={training2} index={index} setFunc={setTraining2}/>
+                        <TitleBox title={text.title} text={text.text} func={training2} index={index} setFunc={setTraining2} />
                       </Grid>
                     );
                   })}          
@@ -671,7 +709,7 @@ const Texts = () => {
                   columnSpacing={1}
                   rowSpacing={1}
                 >
-                  {allTexts[5].items2.map((text, index) => {
+                  {listItems(allTexts[5], 'items2').map((text, index) => {
                     return(
                       <Grid item
                         size={{
@@ -684,7 +722,7 @@ const Texts = () => {
                           borderRadius: 3,  
                         }}                                               
                       >
-                        <TitleBox title={text.title} text={text.text} func={training2} index={index} setFunc={setTraining2}/>
+                        <TitleBox title={text.title} text={text.text} func={training2} index={index} setFunc={setTraining2} itemsKey="items2" />
                       </Grid>
                     );
                   })}          
@@ -693,7 +731,7 @@ const Texts = () => {
                   columnSpacing={1}
                   rowSpacing={1}
                 >    
-                  {allTexts[5].items3.map((text, index) => {
+                  {listItems(allTexts[5], 'items3').map((text, index) => {
                     return(
                       <Grid item
                         size={{
@@ -706,7 +744,7 @@ const Texts = () => {
                           borderRadius: 3,  
                         }}                                               
                       >
-                        <TitleBox title={text.title} text={text.text} func={training2} index={index} setFunc={setTraining2}/>
+                        <TitleBox title={text.title} text={text.text} func={training2} index={index} setFunc={setTraining2} itemsKey="items3" />
                       </Grid>
                     );
                   })}          
@@ -728,7 +766,7 @@ const Texts = () => {
                   columnSpacing={1}
                   rowSpacing={1}               
                 >
-                  {allTexts[6].items.map((text, index) => {
+                  {listItems(allTexts[6]).map((text, index) => {
                     return(
                       <Grid item
                         size={{
@@ -750,7 +788,7 @@ const Texts = () => {
                   columnSpacing={1}
                   rowSpacing={1}               
                 >           
-                  {allTexts[6].items2.map((text, index) => {
+                  {listItems(allTexts[6], 'items2').map((text, index) => {
                     return(
                       <Grid item
                         size={{
@@ -763,7 +801,7 @@ const Texts = () => {
                           borderRadius: 3,  
                         }}             
                       >
-                        <TitleBox title={text.title} text={text.text} func={inter} index={index} setFunc={setInter}/>
+                        <TitleBox title={text.title} text={text.text} func={inter} index={index} setFunc={setInter} itemsKey="items2" />
                       </Grid>
                     );
                   })}          
@@ -785,7 +823,7 @@ const Texts = () => {
                   columnSpacing={1}
                   rowSpacing={1}               
                 >           
-                  {allTexts[7].items.map((text, index) => {
+                  {listItems(allTexts[7]).map((text, index) => {
                     return(
                       <Grid item
                         size={{

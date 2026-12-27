@@ -67,7 +67,7 @@ function App() {
 
   useEffect(()=>{
     setIsDesktop(screenSize.width >= 900);
-  }, [screenSize])
+  }, [screenSize, setIsDesktop])
 
   return (
     <ThemeProvider theme={theme}>

@@ -22,7 +22,7 @@ const DetailsBox = (props) => {
 
 const Product = () => {
     const {productId} = useParams();
-    const {allProducts, isDesktop} = useContext(Context);
+    const { allProducts } = useContext(Context);
     const productItem = allProducts.filter((prod) => {return prod._id === String(productId)})[0] || null;
 
     if(productItem){

@@ -59,61 +59,18 @@ const Parts = () => {
         }  
     };
 
-    useEffect(()=>{
-        setItems([]);
+    useEffect(() => {
+        const secTags = ['wheels', 'rubber', 'wheelies', 'brakes'];
+        const filterState = [wheels, rubber, wheelies, brakes];
+        const sortedData = [];
 
-        let sortedData = [];
-   
-        if(wheels === ''){
-            const toPush = allProducts.filter(product => product.secTag === 'wheels');
-            if(toPush){
-                toPush.map(item => {
-                    sortedData.push(item);
-                })
-            }            
-        }else{
-            sortedData = sortedData.filter(product => product.secTag !== 'wheels');                
-        }
-
-        if(rubber === ''){
-            const toPush = allProducts.filter(product => product.secTag === 'rubber');
-            if(toPush){
-                toPush.map(item => {
-                    sortedData.push(item);
-                })
+        secTags.forEach((secTag, index) => {
+            if (filterState[index] === '') {
+                sortedData.push(...allProducts.filter((product) => product.secTag === secTag));
             }
-            
-        }else{
-            sortedData = sortedData.filter(product => product.secTag !== 'rubber');                
-        }
-
-        if(wheelies === ''){
-            const toPush = allProducts.filter(product => product.secTag === 'wheelies');
-            if(toPush){
-                toPush.map(item => {
-                    sortedData.push(item);
-                })
-            }
-            
-        }else{
-            sortedData = sortedData.filter(product => product.secTag !== 'wheelies');                
-        }
-
-        if(brakes === ''){
-            const toPush = allProducts.filter(product => product.secTag === 'brakes');
-            if(toPush){
-                toPush.map(item => {
-                    sortedData.push(item);
-                })
-            }
-            
-        }else{
-            sortedData = sortedData.filter(product => product.secTag !== 'brakes');                
-        }
-
-        sortedData.map(product => {
-            setItems((prevItems) => [...prevItems, product]);                
         });
+
+        setItems(sortedData);
     }, [wheels, rubber, wheelies, brakes, allProducts]);    
 
     return(

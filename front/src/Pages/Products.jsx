@@ -12,20 +12,11 @@ const Products = () => {
     const [items, setItems] = useState([]);
     const {category} = useParams();
     
-    useEffect(()=>{
-        setItems([]);
-            
-        let sortedData;
-        if(category){
-            console.log(category)
-            sortedData = allProducts.filter(product => product.tag === category);
-        }else{
-            sortedData = allProducts;                
-        }
-
-        sortedData.map(product => {
-            setItems((prevItems) => [...prevItems, product]);                
-        });
+    useEffect(() => {
+        const sortedData = category
+            ? allProducts.filter((product) => product.tag === category)
+            : allProducts;
+        setItems(sortedData);
     }, [category, allProducts]);    
     
     return(                    

@@ -45,12 +45,12 @@ const ProductImageView = (props) => {
                 <Stack direction='row' spacing={2} sx={{padding: 1, width: '100%', minWidth: 275, overflowX: 'auto'}}>
                     <Box className='sub-list' sx={{ display: 'flex', gap: 1, width: '100%' }}>
                         <Box onClick={()=>switchImage(props.mainImg)}>
-                            <img src={props.mainImg} className='sub-image'/>
+                            <img src={props.mainImg} className="sub-image" alt={props.title || 'Product'} />
                         </Box>
                         {props.subImages.map((image, index) => {
                             return(
                                 <Box onClick={()=>switchImage(image)} key={index}>
-                                    <img src={image} className='sub-image'/>
+                                    <img src={image} className="sub-image" alt={props.title || 'Product'} />
                                 </Box>
                             )
                         })}                                                                                  

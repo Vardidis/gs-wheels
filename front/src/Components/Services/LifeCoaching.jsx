@@ -1,5 +1,5 @@
 import React from "react";
-import { Box, Grid, Stack, Typography } from "@mui/material";
+import { Grid, Stack, Typography } from "@mui/material";
 import { useContext } from "react";
 import { Context } from "../Context";
 import { useState } from "react";
@@ -35,6 +35,7 @@ const LifeCoaching = () => {
         >        
             <img
                 src={Header}
+                alt=""
                 style={{
                     width: '100%'
                 }}

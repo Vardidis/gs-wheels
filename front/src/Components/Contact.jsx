@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Alert, Button, TextField, Stack, Box, Typography } from '@mui/material';
+import { Alert, TextField, Stack, Box, Typography } from '@mui/material';
 import axios from 'axios';
 import SendIcon from '@mui/icons-material/Send';
 
@@ -32,10 +32,8 @@ const Contact = (props) => {
         return text.replace(reg, (match)=>(map[match]));
     }
 
-    function validateEmail(email){
-        var reg = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
-         
-        return reg.test(String(email).toLowerCase());
+    function validateEmail(email) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email).toLowerCase());
     }
 
     function validateTel(tel){
@@ -53,7 +51,7 @@ const Contact = (props) => {
         }else{
             setFieldError((prevData) => ({ ...prevData, name: false}));
         }
-        if(subInfo.email.trim() === '' || subInfo.email === undefined && subInfo.email === null || !validateEmail(subInfo.email)){
+        if (subInfo.email.trim() === '' || subInfo.email === undefined || subInfo.email === null || !validateEmail(subInfo.email)) {
             setFieldError((prevData) => ({ ...prevData, email: true}));
             flag = true;
         }else{

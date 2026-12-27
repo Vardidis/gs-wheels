@@ -18,15 +18,15 @@ const Info = () => {
         id: 'google-map-script',
         googleMapsApiKey: process.env.REACT_APP_GOOGLE_API_KEY,
       })
-      const [map, setMap] = useState(null)
+      const [, setMap] = useState(null)
     
-      const onLoad = useCallback(function callback(map) {       
-        map.setZoom(17)
-    
-        setMap(map);
+      const onLoad = useCallback(function callback(mapInstance) {
+        mapInstance.setZoom(17)
+
+        setMap(mapInstance);
       }, [])
     
-      const onUnmount = useCallback(function callback(map) {
+      const onUnmount = useCallback(function callback() {
         setMap(null)
       }, [])
 

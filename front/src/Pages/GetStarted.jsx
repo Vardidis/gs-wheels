@@ -1,6 +1,6 @@
 import React from "react";
 import './Pages.css';
-import { Stack, Box, Typography, keyframes, Grid, Skeleton } from "@mui/material";
+import { Stack, Box, Typography, keyframes, Grid } from "@mui/material";
 import GsButton from "../Components/GsButton";
 import { library } from '@fortawesome/fontawesome-svg-core';
 import { faPhone, faEnvelope, faLocationDot } from '@fortawesome/free-solid-svg-icons';
@@ -123,6 +123,7 @@ const GetStarted = () => {
                       
             <img
                 src={Header}
+                alt=""
                 style={{
                     width: '100%'
                 }}
